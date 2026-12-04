@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0a1a">
+<title>Happy Birthday — A Magical Wish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a1a;--panel:rgba(23,18,43,.82);--gold:#f3ce7b;--gold2:#fff3d1;--purple:#9d4edd;--text:#f0eaf8;--muted:#bdaeeb;--line:rgba(243,206,123,.24);--shadow:0 20px 55px #0008}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#382451 0%,transparent 48%),var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.site{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{width:min(1100px,calc(100% - 36px));margin:22px auto 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:Cinzel,serif;color:var(--gold);font-size:13px;letter-spacing:2px;text-decoration:none}
+.sound{border:1px solid var(--line);background:#ffffff0a;color:var(--gold2);padding:10px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:12px}
+main{width:min(920px,calc(100% - 36px));margin:auto;flex:1;display:flex;align-items:center;padding:42px 0 54px}
+.page{width:100%;display:none;animation:pageIn .45s ease both}.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{text-align:center;color:var(--gold);font-size:11px;letter-spacing:4px;text-transform:uppercase;margin:0 0 15px}
+h1,h2,h3{font-family:Cinzel,serif;letter-spacing:1px;font-weight:600}
+.hero{text-align:center;padding:30px 12px}.moon{font-size:55px;display:inline-block;filter:drop-shadow(0 0 18px #f3ce7b99);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}
+.hero h1{font-size:clamp(38px,8vw,72px);line-height:1.12;margin:18px 0 12px;background:linear-gradient(130deg,#fff,var(--gold),#c18aff);color:transparent;background-clip:text}
+.subtitle{color:var(--muted);letter-spacing:2px;font-size:12px;text-transform:uppercase}
+.hero-copy{max-width:560px;margin:25px auto;color:#ded5ef;line-height:1.85;font-size:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:25px;padding:clamp(22px,5vw,42px);box-shadow:var(--shadow),inset 0 0 24px #f3ce7b08;backdrop-filter:blur(15px);position:relative}
+.panel:before,.panel:after{content:"✦";position:absolute;color:var(--gold);opacity:.65}.panel:before{top:15px;left:18px}.panel:after{bottom:15px;right:18px}
+.panel h2{text-align:center;color:var(--gold);font-size:clamp(20px,4vw,27px);margin:0 0 14px}
+.panel-intro{text-align:center;color:var(--muted);font-size:13px;line-height:1.7;margin:0 auto 25px;max-width:560px}
+.nav-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;max-width:650px;margin:28px auto 0}
+.nav-card{display:flex;align-items:center;gap:14px;text-align:left;padding:17px;border:1px solid var(--line);border-radius:17px;background:#ffffff08;color:var(--text);cursor:pointer;transition:.25s;font:inherit}
+.nav-card:hover{transform:translateY(-3px);border-color:#f3ce7b99;background:#f3ce7b10}
+.nav-icon{font-size:25px;width:35px;text-align:center}.nav-card strong{display:block;font-size:13px;color:var(--gold2);margin-bottom:4px}.nav-card small{display:block;color:var(--muted);font-size:11px}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:11px;margin-top:27px}
+.btn{border:1px solid var(--line);border-radius:99px;padding:12px 20px;background:#ffffff0a;color:var(--gold2);font:600 12px 'Plus Jakarta Sans';letter-spacing:.5px;cursor:pointer;transition:.2s}
+.btn.primary{background:linear-gradient(120deg,#a36bd0,#68418e);border-color:#d5a5ff66;color:white;box-shadow:0 8px 25px #9d4edd33}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.photo{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#17122b;cursor:pointer;position:relative;aspect-ratio:4/5;padding:0}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s,filter .45s;filter:brightness(.88)}
+.photo:hover img{transform:scale(1.06);filter:brightness(1.05)}
+.photo span{position:absolute;inset:auto 0 0;padding:30px 10px 12px;background:linear-gradient(transparent,#0d0a1aeF);font-size:11px;color:var(--gold2)}
+.letter{max-width:650px;margin:auto;color:#eee6f8;line-height:1.95;font-size:14px}.letter p{margin:0 0 16px}.signature{color:var(--gold);font-family:Cinzel,serif;text-align:right;margin-top:25px}
+.sealed{max-width:420px;margin:22px auto 0;text-align:center}.seal{width:92px;height:92px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle at 30% 25%,#ffd0e3,#9d4edd 58%,#160d2d);box-shadow:0 0 35px #9d4edd77;cursor:pointer;transition:.3s}.seal:hover{transform:scale(1.08) rotate(6deg)}
+.hidden-letter{display:none}.hidden-letter.show{display:block;animation:pageIn .5s ease}
+.orb{height:112px;width:112px;border-radius:50%;margin:8px auto 22px;display:grid;place-items:center;font-size:40px;cursor:pointer;background:radial-gradient(circle at 30% 30%,#ffd0e3,#9d4edd 55%,#080510);box-shadow:0 0 35px #9d4edd88,inset 0 0 20px #fff9;transition:.3s}.orb:hover{transform:scale(1.08)}
+.result{min-height:52px;text-align:center;color:var(--gold2);font-family:Cinzel,serif;line-height:1.7;max-width:520px;margin:auto}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:540px;margin:20px auto 0}
+.quiz-options button{border:1px solid var(--line);background:#ffffff08;color:var(--text);padding:13px;border-radius:13px;cursor:pointer;font:inherit;font-size:12px}.quiz-options button:hover{border-color:var(--gold)}
+.note-box{max-width:560px;margin:auto}.note-box textarea{width:100%;min-height:120px;resize:vertical;border-radius:14px;border:1px solid var(--line);background:#0c0918;color:var(--text);padding:14px;font:14px 'Plus Jakarta Sans';outline:none}.note-box textarea:focus{border-color:var(--gold)}
+footer{text-align:center;color:#8e81ac;font-size:10px;letter-spacing:1px;padding:0 18px 22px}
+.page-controls{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}.page-count{font-size:10px;color:#9184aa;letter-spacing:2px}
+.modal{position:fixed;inset:0;background:#05030deF;z-index:5;display:none;align-items:center;justify-content:center;padding:24px}.modal.open{display:flex}.modal img{max-width:min(850px,90vw);max-height:78vh;object-fit:contain;border-radius:12px;box-shadow:0 15px 60px #000}.modal-close{position:absolute;right:22px;top:18px}
+@media(max-width:620px){main{padding:28px 0 38px}.gallery{grid-template-columns:repeat(2,1fr);gap:10px}.nav-grid{gap:9px}.nav-card{padding:13px 10px;gap:8px}.nav-icon{font-size:21px;width:28px}.nav-card small{font-size:10px}.hero{padding:20px 0}.quiz-options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="site">
+  <header class="topbar"><a class="brand" href="#" onclick="go('home');return false">✦ A LITTLE SOMETHING</a><button class="sound" id="soundBtn" type="button">♫ Musik: mati</button></header>
+  <main>
+    <section class="page active" id="home">
+      <div class="hero"><div class="moon">🌙</div><p class="eyebrow">A little celebration for you</p><h1>Happy Birthday</h1><p class="subtitle">✦ A Magical Wish Dedicated To You ✦</p>
+      <p class="hero-copy">Hari ini, semesta punya satu alasan lebih untuk bersinar. Ada sebuah ruang kecil di sini yang disiapkan khusus untuk merayakan dirimu.</p>
+      <button class="btn primary" onclick="go('menu')">Buka hadiahmu ✦</button></div>
+    </section>
+
+    <section class="page" id="menu">
+      <div class="panel"><p class="eyebrow">Choose your destination</p><h2>Little Worlds, Just for You</h2><p class="panel-intro">Setiap pintu menyimpan sesuatu. Pilih satu dan jelajahi kejutan kecil di dalamnya.</p>
+        <div class="nav-grid">
+          <button class="nav-card" onclick="go('letter')"><span class="nav-icon">💌</span><span><strong>Sepucuk Surat</strong><small>Ucapan yang ingin disampaikan</small></span></button>
+          <button class="nav-card" onclick="go('gallery')"><span class="nav-icon">📷</span><span><strong>Galeri Kenangan</strong><small>Momen dalam bingkai waktu</small></span></button>
+          <button class="nav-card" onclick="go('wishes')"><span class="nav-icon">🔮</span><span><strong>Orb Keberuntungan</strong><small>Ambil satu pesan dari semesta</small></span></button>
+          <button class="nav-card" onclick="go('quiz')"><span class="nav-icon">🗝️</span><span><strong>Mini Quiz</strong><small>Jawab teka-teki kecil</small></span></button>
+          <button class="nav-card" onclick="go('message')"><span class="nav-icon">📝</span><span><strong>Pesan untuk Kita</strong><small>Tinggalkan pesan pribadi</small></span></button>
+          <button class="nav-card" onclick="go('final')"><span class="nav-icon">✨</span><span><strong>Harapan Terakhir</strong><small>Satu penutup yang hangat</small></span></button>
+        </div>
+        <div class="actions"><button class="btn" onclick="go('home')">← Kembali ke awal</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="letter">
+      <div class="panel"><p class="eyebrow">Chapter I · A message for you</p><h2>Whispers from the Heart</h2><p class="panel-intro">Ada hal-hal yang lebih indah ketika dibaca perlahan.</p>
+        <div class="sealed" id="sealed"><div class="seal" onclick="openLetter()" role="button" aria-label="Buka surat">💌</div><p style="color:var(--muted);font-size:12px">Ketuk amplop untuk membuka suratmu.</p></div>
+        <div class="hidden-letter" id="letterContent"><div class="letter">
+          <p>Selamat ulang tahun! Di antara milyaran bintang di semesta ini, hari ini menjadi sedikit lebih istimewa karena ada kamu di dalamnya.</p>
+          <p>Semoga perjalanan barumu dipenuhi <strong style="color:var(--gold2)">keberanian untuk mencoba, ketenangan untuk menerima, dan alasan-alasan kecil untuk tersenyum.</strong> Semoga hal-hal baik menemukan jalannya menuju kamu, bahkan dari arah yang tidak pernah diduga.</p>
+          <p>Teruslah tumbuh dengan caramu sendiri. Kamu tidak harus menjadi sempurna untuk pantas merayakan semua hal baik yang sudah kamu lewati.</p>
+          <p>Selamat bertambah usia. Semoga tahun ini menjadi bab yang menyenangkan untuk dikenang.</p>
+          <div class="signature">With warm wishes, ✦</div>
+        </div></div>
+        <div class="page-controls"><button class="btn" onclick="go('menu')">← Menu</button><span class="page-count">01 / 06</span><button class="btn primary" onclick="go('gallery')">Lihat foto →</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="gallery">
+      <div class="panel"><p class="eyebrow">Chapter II · Moments to keep</p><h2>Enchanted Memories</h2><p class="panel-intro">Tekan salah satu foto untuk melihatnya lebih dekat. Ganti tautan gambar dengan foto milikmu sebelum website diberikan.</p>
+        <div class="gallery">
+          <button class="photo" onclick="showPhoto(0)"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=85" alt="Pemandangan alam"><span>Chapter I — The Spark</span></button>
+          <button class="photo" onclick="showPhoto(1)"><img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=700&q=85" alt="Langit malam"><span>Chapter II — Starlight</span></button>
+          <button class="photo" onclick="showPhoto(2)"><img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=85" alt="Gunung di bawah bintang"><span>Chapter III — Infinity</span></button>
+          <button class="photo" onclick="showPhoto(3)"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=700&q=85" alt="Matahari terbit"><span>Chapter IV — Golden Hour</span></button>
+          <button class="photo" onclick="showPhoto(4)"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85" alt="Danau dan pegunungan"><span>Chapter V — Somewhere</span></button>
+          <button class="photo" onclick="showPhoto(5)"><img src="https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=700&q=85" alt="Langit senja"><span>Chapter VI — Always</span></button>
+        </div>
+        <div class="page-controls"><button class="btn" onclick="go('letter')">← Surat</button><span class="page-count">02 / 06</span><button class="btn primary" onclick="go('wishes')">Lanjut →</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="wishes">
+      <div class="panel"><p class="eyebrow">Chapter III · A little fortune</p><h2>The Fortune Orb</h2><p class="panel-intro">Ketuk bola kristal untuk menerima satu pesan keberuntungan. Siapa tahu, ada kalimat yang memang perlu kamu dengar hari ini.</p>
+        <div class="orb" onclick="drawWish()" role="button" aria-label="Ambil pesan keberuntungan">🔮</div><div class="result" id="wishResult">Sentuh kristal untuk mengungkap pesanmu...</div>
+        <div class="actions"><button class="btn" onclick="drawWish()">Ambil pesan lain ↻</button></div>
+        <div class="page-controls"><button class="btn" onclick="go('gallery')">← Galeri</button><span class="page-count">03 / 06</span><button class="btn primary" onclick="go('quiz')">Lanjut →</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="quiz">
+      <div class="panel"><p class="eyebrow">Chapter IV · A tiny challenge</p><h2>The Birthday Key</h2><p class="panel-intro">Sebelum membuka pintu berikutnya, pecahkan satu teka-teki sederhana.</p>
+        <div style="text-align:center"><div style="font-size:38px;margin:8px">🌱</div><h3 style="font-size:18px;color:var(--gold2);line-height:1.6">Aku selalu bertambah, tetapi tidak pernah berkurang. Apakah aku?</h3></div>
+        <div class="quiz-options"><button onclick="answerQuiz(false)">A. Jumlah lilin yang padam</button><button onclick="answerQuiz(true)">B. Usia</button><button onclick="answerQuiz(false)">C. Jumlah hari dalam seminggu</button><button onclick="answerQuiz(false)">D. Ukuran bayangan</button></div>
+        <p class="result" id="quizResult" style="margin-top:20px"></p>
+        <div class="page-controls"><button class="btn" onclick="go('wishes')">← Orb</button><span class="page-count">04 / 06</span><button class="btn primary" onclick="go('message')">Lanjut →</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="message">
+      <div class="panel"><p class="eyebrow">Chapter V · Leave a little note</p><h2>A Message in a Bottle</h2><p class="panel-intro">Tulis satu harapan, cerita, atau hal kecil yang ingin kamu simpan dari hari ini. Pesan ini dapat disalin untuk disimpan.</p>
+        <div class="note-box"><textarea id="visitorNote" placeholder="Hari ini aku ingin mengingat bahwa..."></textarea><div class="actions"><button class="btn primary" onclick="copyNote()">Salin pesanku ✦</button></div><p class="result" id="noteResult" style="margin-top:15px;font:12px 'Plus Jakarta Sans'"></p></div>
+        <div class="page-controls"><button class="btn" onclick="go('quiz')">← Mini quiz</button><span class="page-count">05 / 06</span><button class="btn primary" onclick="go('final')">Lanjut →</button></div>
+      </div>
+    </section>
+
+    <section class="page" id="final">
+      <div class="panel" style="text-align:center"><p class="eyebrow">Chapter VI · Until the next story</p><div style="font-size:48px;margin:10px">🌟</div><h2>And So, A New Chapter Begins</h2><p class="hero-copy">Satu tahun lagi telah menjadi bagian dari ceritamu. Semoga halaman-halaman berikutnya dipenuhi hal yang membuatmu merasa hidup, bertumbuh, dan bahagia.</p><p style="color:var(--gold2);font-family:Cinzel,serif;line-height:1.8">The world is still full of wonders.<br>Go and find yours. ✨</p>
+        <div class="actions"><button class="btn" onclick="go('menu')">Jelajahi lagi</button><button class="btn primary" onclick="go('home')">Kembali ke awal ↗</button></div>
+        <div class="page-controls"><button class="btn" onclick="go('message')">← Pesan</button><span class="page-count">06 / 06</span><span></span></div>
+      </div>
+    </section>
+  </main>
+  <footer>A LITTLE SOMETHING — CRAFTED WITH MAGIC & PURE HEART ✦ 2026</footer>
+</div>
+<div class="modal" id="photoModal" onclick="closePhoto()"><button class="btn modal-close" onclick="closePhoto()">Tutup ✕</button><img id="modalImage" src="" alt="Foto kenangan" onclick="event.stopPropagation()"></div>
+<audio id="bgMusic" loop></audio>
+<script>
+const pages=['home','menu','letter','gallery','wishes','quiz','message','final'];
+function go(id){if(!pages.includes(id))return;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const next=document.getElementById(id);next.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+id)}
+function openLetter(){document.getElementById('sealed').style.display='none';document.getElementById('letterContent').classList.add('show')}
+const wishes=['✨ Kamu boleh berjalan pelan. Hal baik tidak selalu datang kepada mereka yang terburu-buru.','🌙 Semoga kamu menemukan banyak alasan sederhana untuk merasa cukup dan bahagia.','🌟 Ada banyak kemungkinan indah yang belum sempat kamu temui. Teruslah melangkah.','💜 Semoga orang-orang baik selalu menemukan jalan untuk hadir di hidupmu.','🍀 Tahun ini, semoga keberanianmu tumbuh lebih besar daripada rasa takutmu.','💫 Jangan lupa merayakan dirimu, bahkan untuk kemajuan yang terlihat kecil.'];
+function drawWish(){const el=document.getElementById('wishResult');el.style.opacity=0;setTimeout(()=>{el.textContent=wishes[Math.floor(Math.random()*wishes.length)];el.style.opacity=1},180)}
+function answerQuiz(correct){document.getElementById('quizResult').textContent=correct?'✦ Benar! Kuncinya adalah usia. Pintu berikutnya terbuka untukmu.':'Belum tepat! Coba pikirkan sesuatu yang bertambah setiap kali ulang tahun tiba.'}
+function copyNote(){const value=document.getElementById('visitorNote').value.trim(),out=document.getElementById('noteResult');if(!value){out.textContent='Tulis pesanmu terlebih dahulu, ya.';return}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(value).then(()=>out.textContent='Pesan berhasil disalin. Simpan di tempat yang ingin kamu ingat!').catch(()=>fallbackCopy(value,out))}else fallbackCopy(value,out)}
+function fallbackCopy(value,out){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');out.textContent='Pesan berhasil disalin!'}catch(e){out.textContent='Salin pesan secara manual dari kotak teks.'}t.remove()}
+const photoSources=[...document.querySelectorAll('.photo img')].map(i=>i.src);
+function showPhoto(i){document.getElementById('modalImage').src=photoSources[i];document.getElementById('photoModal').classList.add('open')}
+function closePhoto(){document.getElementById('photoModal').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePhoto()});
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');let particles=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);particles=Array.from({length:Math.min(85,Math.floor(innerWidth/12))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.5+.3,a:Math.random(),s:Math.random()*.008+.002}))}
+function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles.forEach(p=>{p.a+=p.s;if(p.a>1||p.a<.15)p.s*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(243,206,123,${p.a})`;ctx.fill()});requestAnimationFrame(animate)}
+addEventListener('resize',resize);resize();animate();
+const music=document.getElementById('bgMusic'),soundBtn=document.getElementById('soundBtn');let musicOn=false;
+soundBtn.addEventListener('click',()=>{if(!musicOn){if(!music.src){soundBtn.textContent='♫ Tambahkan file musik';return}music.play().then(()=>{musicOn=true;soundBtn.textContent='♫ Musik: nyala'}).catch(()=>soundBtn.textContent='♫ Musik tidak tersedia')}else{music.pause();musicOn=false;soundBtn.textContent='♫ Musik: mati'}});
+const initial=location.hash.slice(1);if(pages.includes(initial))go(initial);
+</script>
+</body>
+</html>
