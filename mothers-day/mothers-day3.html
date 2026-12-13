@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Little Something for Mother</title>
+    <!-- Google Fonts: Serif untuk judul, Tulisan Tangan untuk aksen, Sans-serif bersih untuk teks bacaan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. VARIABEL & PENGATURAN DASAR
+           ========================================= */
+        :root {
+            --bg-blue: #cde0ee;
+            --bg-stripe: #e8f1f8;
+            --paper-cream: #fcf8f0;
+            --paper-beige: #f3ead8;
+            --accent-pink: #f4c2c2;
+            --accent-pink-dark: #d98a8a;
+            --accent-navy: #2c3e50;
+            --text-main: #3d352e;
+            --text-muted: #6e6359;
+            --tape-color: rgba(255, 245, 214, 0.78);
+            --shadow-paper: 0 10px 25px rgba(44, 62, 80, 0.14);
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+            --font-hand: 'Caveat', cursive;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: var(--font-body);
+            color: var(--text-main);
+            background-color: var(--bg-blue);
+            /* Pola garis-garis biru pastel seperti di referensi foto 2 */
+            background-image: repeating-linear-gradient(
+                0deg,
+                var(--bg-blue),
+                var(--bg-blue) 22px,
+                var(--bg-stripe) 22px,
+                var(--bg-stripe) 44px
+            );
+            user-select: none;
+        }
+
+        /* =========================================
+           2. DEKORASI LATAR & KERTAS SOBEK
+           ========================================= */
+        /* Kertas sobek di sisi kiri seperti referensi foto 1 */
+        .torn-paper-left {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 16vw;
+            max-width: 160px;
+            min-width: 45px;
+            height: 100dvh;
+            background-color: var(--paper-cream);
+            background-image: radial-gradient(#dfd3be 0.8px, transparent 0.8px);
+            background-size: 14px 14px;
+            z-index: 1;
+            box-shadow: 6px 0 18px rgba(0,0,0,0.08);
+            clip-path: polygon(
+                0% 0%, 88% 0%, 96% 6%, 84% 13%, 95% 21%, 86% 29%, 
+                98% 38%, 85% 47%, 94% 56%, 82% 65%, 96% 74%, 87% 83%, 
+                95% 92%, 85% 100%, 0% 100%
+            );
+            pointer-events: none;
+        }
+
+        /* Bintang-bintang kecil yang tersebar */
+        .bg-stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .star-deco {
+            position: absolute;
+            color: var(--accent-navy);
+            opacity: 0.45;
+            font-size: 14px;
+            animation: twinkle 4s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.35; }
+            50% { transform: scale(1.25) rotate(12deg); opacity: 0.75; }
+        }
+
+        /* Elemen Washi Tape (Selotip Kertas) */
+        .washi-tape {
+            position: absolute;
+            width: 90px;
+            height: 24px;
+            background: var(--tape-color);
+            border-left: 2px dashed rgba(0,0,0,0.08);
+            border-right: 2px dashed rgba(0,0,0,0.08);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .washi-pink {
+            background: rgba(244, 194, 194, 0.75);
+        }
+
+        .washi-blue {
+            background: rgba(169, 204, 227, 0.75);
+        }
+
+        /* =========================================
+           3. STRUKTUR BUKU & TRANSISI HALAMAN
+           ========================================= */
+        .book-viewport {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1800px;
+            z-index: 5;
+            padding: 16px 16px 76px 16px;
+        }
+
+        .page {
+            position: absolute;
+            width: min(92vw, 860px);
+            height: min(82dvh, 620px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transform-origin: left center;
+            backface-visibility: hidden;
+            transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.45s ease;
+        }
+
+        .page.active {
+            display: flex;
+            animation: pageEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .page.turning-out-next {
+            display: flex;
+            animation: pageFlipNext 0.55s ease-in forwards;
+        }
+
+        .page.turning-out-prev {
+            display: flex;
+            animation: pageFlipPrev 0.55s ease-in forwards;
+        }
+
+        @keyframes pageEnter {
+            0% { opacity: 0; transform: rotateY(18deg) scale(0.96); }
+            100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+        }
+
+        @keyframes pageFlipNext {
+            0% { opacity: 1; transform: rotateY(0deg); }
+            100% { opacity: 0; transform: rotateY(-35deg) translateX(-40px); }
+        }
+
+        @keyframes pageFlipPrev {
+            0% { opacity: 1; transform: rotateY(0deg); }
+            100% { opacity: 0; transform: rotateY(35deg) translateX(40px); }
+        }
+
+        /* Lembaran Kertas Jurnal Umum */
+        .paper-sheet {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-cream);
+            background-image: 
+                linear-gradient(rgba(180, 165, 145, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(180, 165, 145, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+            border-radius: 6px 14px 14px 6px;
+            box-shadow: var(--shadow-paper), inset 12px 0 20px rgba(0,0,0,0.04);
+            padding: clamp(20px, 4vw, 38px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e6dcc8;
+        }
+
+        /* Judul & Tipografi */
+        .page-tag {
+            font-family: var(--font-hand);
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            color: var(--accent-pink-dark);
+            letter-spacing: 0.5px;
+        }
+
+        .page-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.7rem, 4vw, 2.5rem);
+            color: var(--accent-navy);
+            text-align: center;
+            line-height: 1.15;
+            margin-bottom: 6px;
+        }
+
+        .handwriting {
+            font-family: var(--font-hand);
+        }
+
+        /* Tombol Estetik Scrapbook */
+        .btn-scrap {
+            background: var(--accent-navy);
+            color: #fff;
+            border: 2px solid #fff;
+            padding: 11px 26px;
+            border-radius: 999px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(44, 62, 80, 0.25);
+            transition: transform 0.2s ease, background 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-scrap:hover {
+            transform: translateY(-2px) scale(1.03);
+            background: #1f2d3b;
+        }
+
+        .btn-scrap:active {
+            transform: scale(0.97);
+        }
+
+        /* =========================================
+           4. HALAMAN 1 — COVER (BINGKAI HATI)
+           ========================================= */
+        .cover-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 14px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .heart-frame-container {
+            position: relative;
+            width: clamp(200px, 34vh, 270px);
+            height: clamp(190px, 32vh, 255px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 10px 18px rgba(44, 62, 80, 0.22));
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-7px) rotate(1deg); }
+        }
+
+        /* Bingkai bentuk hati dengan tepian renda putih */
+        .heart-frame {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            padding: 10px;
+            clip-path: path('M 135 245 C 135 245 10 165 10 82 C 10 35 48 5 88 5 C 112 5 128 18 135 32 C 142 18 158 5 182 5 C 222 5 260 35 260 82 C 260 165 135 245 135 245 Z');
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            clip-path: path('M 125 225 C 125 225 12 152 12 76 C 12 34 46 8 82 8 C 104 8 118 20 125 32 C 132 20 146 8 168 8 C 204 8 238 34 238 76 C 238 152 125 225 125 225 Z');
+        }
+
+        /* Stiker dekoratif di sekitar bingkai hati */
+        .sticker-badge {
+            position: absolute;
+            background: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-family: var(--font-hand);
+            font-size: 1.15rem;
+            color: var(--accent-navy);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+            border: 1.5px solid var(--bg-blue);
+        }
+
+        .cover-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            color: var(--accent-navy);
+            text-shadow: 2px 2px 0px #fff;
+            line-height: 1.1;
+        }
+
+        .cover-subtitle {
+            font-family: var(--font-hand);
+            font-size: clamp(1.3rem, 3vw, 1.75rem);
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.75);
+            padding: 3px 16px;
+            border-radius: 12px;
+        }
+
+        /* =========================================
+           5. HALAMAN 2 — AMPLOP INTERAKTIF
+           ========================================= */
+        .envelope-stage {
+            position: relative;
+            width: min(320px, 80vw);
+            height: 210px;
+            margin: auto;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .envelope-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #ebd8b7;
+            border-radius: 8px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            overflow: visible;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Lipatan depan amplop */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #f3e4c8 50%, #e4cfa9 50%);
+            clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+            border-radius: 0 0 8px 8px;
+            z-index: 4;
+        }
+
+        /* Tutup atas amplop */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: #dfc79d;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+            z-index: 5;
+        }
+
+        /* Segel hati di tengah amplop */
+        .wax-seal {
+            position: absolute;
+            top: 44%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            background: var(--accent-pink-dark);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 6;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* Kartu ucapan yang keluar dari dalam amplop */
+        .envelope-card {
+            position: absolute;
+            width: 88%;
+            background: #fffdf9;
+            padding: 18px 16px;
+            border-radius: 6px;
+            border: 1px dashed var(--accent-pink-dark);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+            text-align: center;
+            z-index: 3;
+            transform: translateY(0);
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), z-index 0.3s;
+        }
+
+        .envelope-card p {
+            font-family: var(--font-hand);
+            font-size: clamp(1.2rem, 2.8vw, 1.45rem);
+            color: var(--text-main);
+            line-height: 1.35;
+        }
+
+        /* State saat amplop dibuka */
+        .envelope-stage.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-stage.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+        }
+
+        .envelope-stage.open .envelope-card {
+            transform: translateY(-78px);
+            z-index: 7;
+        }
+
+        /* =========================================
+           6. HALAMAN 3 — WORDS FROM THE HEART
+           ========================================= */
+        .journal-box {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            background: #fffdf8;
+            padding: clamp(18px, 3vw, 28px);
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            /* Garis buku tulis */
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 29px,
+                #e4edf5 30px
+            );
+            line-height: 30px;
+            text-align: left;
+            font-size: clamp(0.95rem, 2vw, 1.08rem);
+            color: var(--text-main);
+            border-left: 3px solid var(--accent-pink);
+            max-height: 55%;
+            overflow-y: auto;
+        }
+
+        .quote-badge {
+            font-family: var(--font-hand);
+            font-size: 1.4rem;
+            color: var(--accent-navy);
+            background: var(--paper-beige);
+            padding: 6px 18px;
+            border-radius: 20px;
+            transform: rotate(-1.5deg);
+        }
+
+        /* =========================================
+           7. HALAMAN 4 — OUR LITTLE MEMORIES (POLAROID)
+           ========================================= */
+        .polaroid-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(12px, 2.5vw, 22px);
+            width: 100%;
+            max-height: 68%;
+            overflow-y: auto;
+            padding: 12px 6px;
+        }
+
+        .polaroid-item {
+            background: #fff;
+            padding: 9px 9px 26px 9px;
+            width: clamp(120px, 24vw, 165px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+            border: 1px solid #eee;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+        }
+
+        .polaroid-item:nth-child(odd) { transform: rotate(-3deg); }
+        .polaroid-item:nth-child(even) { transform: rotate(2.5deg); }
+
+        .polaroid-item:hover {
+            transform: scale(1.08) rotate(0deg) !important;
+            z-index: 12;
+            box-shadow: 0 14px 26px rgba(0,0,0,0.2);
+        }
+
+        .polaroid-item img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            background: #f0f0f0;
+        }
+
+        .polaroid-caption {
+            font-family: var(--font-hand);
+            font-size: 1.05rem;
+            color: var(--text-main);
+            text-align: center;
+            margin-top: 6px;
+            line-height: 1.1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Lightbox Foto */
+        .lightbox-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(28, 38, 48, 0.85);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lightbox-modal.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .lightbox-polaroid {
+            background: #fff;
+            padding: 14px 14px 36px 14px;
+            max-width: min(90vw, 440px);
+            border-radius: 4px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+            position: relative;
+        }
+
+        .lightbox-polaroid img {
+            width: 100%;
+            max-height: 60dvh;
+            object-fit: contain;
+            display: block;
+        }
+
+        .lightbox-polaroid p {
+            font-family: var(--font-hand);
+            font-size: 1.55rem;
+            margin-top: 12px;
+            color: var(--text-main);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -14px;
+            right: -14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--accent-pink-dark);
+            color: #fff;
+            border: 2px solid #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* =========================================
+           8. HALAMAN 5 — LITTLE THINGS ABOUT YOU (FLIP CARDS)
+           ========================================= */
+        .flip-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(10px, 2vw, 18px);
+            width: 100%;
+            max-width: 720px;
+            height: 62%;
+        }
+
+        .flip-card {
+            background: transparent;
+            perspective: 1000px;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front, .flip-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+            border: 2px dashed rgba(44, 62, 80, 0.25);
+        }
+
+        .flip-front {
+            background: #fffdf8;
+        }
+
+        .flip-front .icon-big {
+            font-size: 2.3rem;
+            margin-bottom: 8px;
+        }
+
+        .flip-front h3 {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: var(--accent-navy);
+        }
+
+        .flip-front span {
+            font-family: var(--font-hand);
+            font-size: 1rem;
+            color: var(--accent-pink-dark);
+            margin-top: 6px;
+        }
+
+        .flip-back {
+            background: var(--bg-stripe);
+            transform: rotateY(180deg);
+            border-style: solid;
+            border-color: #fff;
+        }
+
+        .flip-back p {
+            font-size: clamp(0.84rem, 1.6vw, 0.96rem);
+            line-height: 1.45;
+            color: var(--text-main);
+        }
+
+        /* =========================================
+           9. HALAMAN 6 — A FLOWER FOR YOU
+           ========================================= */
+        .flower-garden {
+            display: flex;
+            justify-content: center;
+            gap: clamp(12px, 3vw, 26px);
+            flex-wrap: wrap;
+        }
+
+        .flower-btn {
+            background: #fff;
+            border: 2px solid var(--paper-beige);
+            border-radius: 18px;
+            padding: 12px 18px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+            transition: all 0.25s ease;
+        }
+
+        .flower-btn:hover, .flower-btn.selected {
+            transform: translateY(-6px) scale(1.06);
+            border-color: var(--accent-pink-dark);
+            background: #fff5f5;
+        }
+
+        .flower-emoji {
+            font-size: 2.3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .flower-btn.selected .flower-emoji {
+            animation: bounceFlower 0.6s ease;
+        }
+
+        @keyframes bounceFlower {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3) rotate(10deg); }
+        }
+
+        .flower-name {
+            font-family: var(--font-hand);
+            font-size: 1.15rem;
+            color: var(--accent-navy);
+        }
+
+        .flower-message-card {
+            width: 100%;
+            max-width: 560px;
+            min-height: 110px;
+            background: #fffdf9;
+            border: 1.5px dashed var(--accent-pink-dark);
+            border-radius: 12px;
+            padding: 16px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 5px 14px rgba(0,0,0,0.06);
+        }
+
+        /* =========================================
+           10. HALAMAN 7 — LOVE COUPONS
+           ========================================= */
+        .coupon-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+            max-width: 740px;
+        }
+
+        .coupon-ticket {
+            background: #fffaf0;
+            border: 2px dashed var(--accent-navy);
+            border-radius: 10px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .coupon-ticket::before {
+            content: "✂";
+            position: absolute;
+            top: -12px;
+            left: 12px;
+            background: var(--paper-cream);
+            padding: 0 4px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .coupon-ticket h4 {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            color: var(--accent-navy);
+            margin-bottom: 6px;
+        }
+
+        .coupon-ticket p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            line-height: 1.35;
+        }
+
+        .btn-claim {
+            background: var(--accent-pink-dark);
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            width: 100%;
+        }
+
+        .coupon-ticket.claimed {
+            background: #eef6f0;
+            border-color: #5c946e;
+            transform: scale(0.98);
+        }
+
+        .coupon-ticket.claimed .btn-claim {
+            background: #5c946e;
+            cursor: default;
+        }
+
+        /* =========================================
+           11. HALAMAN 8 — A LETTER FOR YOU
+           ========================================= */
+        .letter-paper {
+            width: 100%;
+            max-width: 640px;
+            height: 68%;
+            background: #fffef9;
+            border: 1px solid #e2d6c1;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            padding: clamp(18px, 3vw, 28px);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .letter-salutation {
+            font-family: var(--font-hand);
+            font-size: 1.55rem;
+            color: var(--accent-navy);
+            margin-bottom: 8px;
+        }
+
+        .letter-body {
+            font-size: clamp(0.92rem, 1.9vw, 1.04rem);
+            line-height: 1.65;
+            color: var(--text-main);
+            white-space: pre-line;
+        }
+
+        .letter-sign {
+            font-family: var(--font-hand);
+            font-size: 1.5rem;
+            color: var(--accent-pink-dark);
+            text-align: right;
+            margin-top: 12px;
+        }
+
+        /* =========================================
+           12. HALAMAN 9 — THE END
+           ========================================= */
+        .ending-box {
+            text-align: center;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .heart-pulse {
+            font-size: 2.8rem;
+            animation: pulseHeart 1.4s infinite ease-in-out;
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* =========================================
+           13. NAVIGASI & PEMUTAR MUSIK BAWAH
+           ========================================= */
+        .bottom-controls {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 253, 248, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 8px 18px;
+            border-radius: 999px;
+            box-shadow: 0 8px 24px rgba(44, 62, 80, 0.18);
+            border: 1.5px solid #fff;
+        }
+
+        .nav-btn {
+            background: var(--bg-stripe);
+            color: var(--accent-navy);
+            border: 1px solid var(--bg-blue);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--accent-navy);
+            color: #fff;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--accent-navy);
+            min-width: 54px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .music-divider {
+            width: 1px;
+            height: 22px;
+            background: #dcd3c1;
+        }
+
+        .music-btn {
+            background: var(--accent-pink);
+            color: var(--accent-navy);
+            border: none;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .music-btn.playing {
+            background: var(--accent-navy);
+            color: #fff;
+        }
+
+        .brand-watermark {
+            position: fixed;
+            top: 10px;
+            right: 14px;
+            font-family: var(--font-hand);
+            font-size: 1rem;
+            color: rgba(44, 62, 80, 0.55);
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           14. RESPONSIVITAS SMARTPHONE
+           ========================================= */
+        @media (max-width: 680px) {
+            .book-viewport {
+                padding: 10px 10px 72px 10px;
+            }
+            .page {
+                width: 95vw;
+                height: 84dvh;
+                padding: 8px;
+            }
+            .paper-sheet {
+                padding: 18px 14px;
+            }
+            .flip-grid, .coupon-list {
+                grid-template-columns: 1fr;
+                overflow-y: auto;
+                max-height: 66%;
+                padding-right: 4px;
+            }
+            .flip-card {
+                min-height: 115px;
+            }
+            .polaroid-item {
+                width: 43%;
+                padding: 7px 7px 22px 7px;
+            }
+            .bottom-controls {
+                padding: 6px 12px;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Latar Kertas Sobek & Bintang Dekoratif -->
+    <div class="torn-paper-left"></div>
+    <div class="bg-stars" id="bgStars"></div>
+    <div class="brand-watermark">A Little Something by Star</div>
+
+    <!-- Pemutar Audio Lokal -->
+    <audio id="bgMusic" loop preload="auto"></audio>
+
+    <!-- Kontainer Utama Halaman -->
+    <main class="book-viewport" id="bookViewport">
+
+        <!-- HALAMAN 1 — COVER -->
+        <section class="page active" data-page="1">
+            <div class="cover-wrapper">
+                <span class="cover-subtitle" id="coverDateBadge">Happy Mother's Day ✨</span>
+                
+                <div class="heart-frame-container">
+                    <div class="washi-tape" style="top: -8px; left: 25px; transform: rotate(-18deg);"></div>
+                    <div class="washi-tape washi-pink" style="bottom: 12px; right: 15px; transform: rotate(-14deg);"></div>
+                    <div class="sticker-badge" style="top: 12px; left: -18px; transform: rotate(-10deg);">I love you ♡</div>
+                    <div class="sticker-badge" style="bottom: 18px; right: -16px; transform: rotate(8deg);">Best Mom 🌸</div>
+                    
+                    <div class="heart-frame">
+                        <img id="coverPhoto" src="" alt="Mother Cover">
+                    </div>
+                </div>
+
+                <h1 class="cover-title" id="coverTitle">For My Dearest Mother</h1>
+                <p class="handwriting" style="font-size: 1.45rem; color: var(--accent-navy);">
+                    Dibuat khusus untuk <strong id="coverMotherName">Ibu</strong>
+                </p>
+
+                <button class="btn-scrap" id="btnOpenScrapbook">
+                    <span>📖 Open My Scrapbook</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- HALAMAN 2 — A LITTLE SURPRISE (AMPLOP) -->
+        <section class="page" data-page="2">
+            <div class="paper-sheet">
+                <div class="washi-tape washi-blue" style="top: -12px; left: 40px; transform: rotate(-4deg);"></div>
+                <div style="text-align: center;">
+                    <span class="page-tag">Page 02 • A Little Surprise</span>
+                    <h2 class="page-title">Ada Pesan Kecil Untukmu</h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Ketuk amplop di bawah untuk membuka isinya</p>
+                </div>
+
+                <div class="envelope-stage" id="envelopeStage" title="Klik untuk membuka amplop">
+                    <div class="envelope-body">
+                        <div class="envelope-flap"></div>
+                        <div class="wax-seal">❤</div>
+                        <div class="envelope-card">
+                            <p id="envelopeMessage">Terima kasih sudah selalu menjadi rumah paling hangat di dunia.</p>
+                        </div>
+                        <div class="envelope-pocket"></div>
+                    </div>
+                </div>
+
+                <p class="handwriting" id="envelopeHint" style="font-size: 1.3rem; color: var(--accent-pink-dark);">
+                    ✨ Sentuh segel hati pada amplop ✨
+                </p>
+            </div>
+        </section>
+
+        <!-- HALAMAN 3 — WORDS FROM THE HEART -->
+        <section class="page" data-page="3">
+            <div class="paper-sheet">
+                <div class="washi-tape washi-pink" style="top: -12px; right: 45px; transform: rotate(5deg);"></div>
+                <div style="text-align: center;">
+                    <span class="page-tag">Page 03 • Words From The Heart</span>
+                    <h2 class="page-title">Terima Kasih, <span class="dyn-mother-name">Ibu</span></h2>
+                </div>
+
+                <div class="journal-box" id="customMessageDisplay">
+                    <!-- Diisi otomatis dari CONFIG.customMessage -->
+                </div>
+
+                <div class="quote-badge">
+                    "Kasih Ibu sepanjang jalan, tak pernah meminta balasan." 🌷
+                </div>
+            </div>
+        </section>
+
+        <!-- HALAMAN 4 — OUR LITTLE MEMORIES (GALERI POLAROID) -->
+        <section class="page" data-page="4">
+            <div class="paper-sheet">
+                <div class="washi-tape" style="top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg);"></div>
+                <div style="text-align: center;">
+                    <span class="page-tag">Page 04 • Our Little Memories</span>
+                    <h2 class="page-title">Potret Kenangan Kita</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Klik pada foto untuk memperbesar kenangan</p>
+                </div>
+
+                <div class="polaroid-grid" id="polaroidGrid">
+                    <!-- Foto dirender otomatis dari CONFIG.photos -->
+                </div>
+
+                <span class="handwriting" style="font-size: 1.25rem; color: var(--accent-navy);">
+                    Setiap detik bersamamu adalah harta paling berharga 📷
+                </span>
+            </div>
+        </section>
+
+        <!-- HALAMAN 5 — LITTLE THINGS ABOUT YOU (KARTU FLIP) -->
+        <section class="page" data-page="5">
+            <div class="paper-sheet">
+                <div class="washi-tape washi-blue" style="top: -12px; left: 30px; transform: rotate(-6deg);"></div>
+                <div style="text-align: center;">
+                    <span class="page-tag">Page 05 • Little Things About You</span>
+                    <h2 class="page-title">Hal-Hal Kecil yang Kurindukan</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Ketuk setiap kartu untuk membaliknya</p>
+                </div>
+
+                <div class="flip-grid" id="flipGrid">
+                    <!-- Kartu flip dirender otomatis -->
+                </div>
+
+                <span class="handwriting" style="font-size: 1.25rem; color: var(--accent-pink-dark);">
+                    Perhatian kecilmu selalu punya arti besar ♡
+                </span>
+            </div>
+        </section>
+
+        <!-- HALAMAN 6 — A FLOWER FOR YOU -->
+        <section class="page" data-page="6">
+            <div class="paper-sheet">
+                <div class="washi-tape washi-pink" style="top: -12px; right: 35px; transform: rotate(4deg);"></div>
+                <div style="text-align: center;">
+                    <span class="page-tag">Page 06 • A Flower For You</span>
+                    <h2 class="page-title">Setangkai Bunga untuk <span class="dyn-mother-name">Ibu</span></h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Pilih salah satu bunga di bawah ini</p>
+                </div>
+
+                <div class="flower-garden" id="flowerGarden">
+                    <!-- Tombol bunga dirender otomatis -->
+                </div>
+
+                <div class="flower-message-card" id="flowerMessageBox">
+                    <p class="handwriting" style="font-size: 1.45rem; color: var(--accent-navy);">
+                        🌸 Pilih bunga di atas untuk membaca maknanya 🌸
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- HALAMAN 7 — LOVE COUPONS -->
+        <section class="page" data-page="7">
+            <div class="paper-sheet">
+                <div class="washi-tape" style="top: -12px; left: 35px; transform: rotate(-3deg);"></div>
+                <div style="text-align: center;">
+                    <span class="page-tag">Page 07 • Special Vouchers</span>
+                    <h2 class="page-title">Kupon Kasih Sayang</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Kupon spesial yang bisa Ibu tukarkan kapan saja</p>
+                </div>
+
+                <div class="coupon-list" id="couponList">
+                    <!-- Kupon dirender otomatis -->
+                </div>
+
+                <span class="handwriting" style="font-size: 1.25rem; color: var(--accent-navy);">
+                    Berlaku seumur hidup tanpa batas waktu 🎟️
+                </span>
+            </div>
+        </section>
+
+        <!-- HALAMAN 8 — A LETTER FOR YOU -->
+        <section class="page" data-page="8">
+            <div class="paper-sheet">
+                <div class="washi-tape washi-blue" style="top: -12px; right: 40px; transform: rotate(3deg);"></div>
+                <div style="text-align: center;">
+                    <span class="page-tag">Page 08 • A Letter For You</span>
+                    <h2 class="page-title">Sepucuk Surat Untukmu</h2>
+                </div>
+
+                <div class="letter-paper">
+                    <div>
+                        <div class="letter-salutation">Untuk <span class="dyn-mother-name">Ibu</span> tersayang,</div>
+                        <div class="letter-body" id="fullLetterBody"></div>
+                    </div>
+                    <div class="letter-sign">
+                        Dengan penuh cinta,<br>
+                        <strong id="letterSenderName">Anakmu</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HALAMAN 9 — THE END -->
+        <section class="page" data-page="9">
+            <div class="paper-sheet" style="justify-content: center;">
+                <div class="washi-tape washi-pink" style="top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg);"></div>
+                
+                <div class="ending-box">
+                    <div class="heart-pulse">💝</div>
+                    <span class="page-tag">Page 09 • Forever & Always</span>
+                    <h2 class="page-title">Selamat Hari Ibu, <span class="dyn-mother-name">Ibu</span>!</h2>
+                    <p style="line-height: 1.6; color: var(--text-main); font-size: 0.98rem;" id="endingMessage">
+                        Semoga Ibu selalu diberikan kesehatan, kebahagiaan, dan ketenangan di setiap langkah. Terima kasih untuk segalanya.
+                    </p>
+                    <p class="handwriting" style="font-size: 1.6rem; color: var(--accent-pink-dark);">
+                        — Dari <span class="dyn-sender-name">Anakmu</span> yang selalu menyayangimu —
+                    </p>
+
+                    <button class="btn-scrap" id="btnRestart" style="margin-top: 8px;">
+                        <span>↺ Baca Dari Awal</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Lightbox untuk memperbesar foto Polaroid -->
+    <div class="lightbox-modal" id="lightboxModal">
+        <div class="lightbox-polaroid">
+            <button class="lightbox-close" id="lightboxClose">✕</button>
+            <img id="lightboxImg" src="" alt="Memory Zoom">
+            <p id="lightboxCaption"></p>
+        </div>
+    </div>
+
+    <!-- Navigasi Halaman & Kontrol Musik -->
+    <nav class="bottom-controls" aria-label="Navigasi Scrapbook">
+        <button class="nav-btn" id="btnPrev" title="Halaman Sebelumnya">❮</button>
+        <span class="page-indicator" id="pageIndicator">01/09</span>
+        <button class="nav-btn" id="btnNext" title="Halaman Berikutnya">❯</button>
+        
+        <div class="music-divider"></div>
+        
+        <button class="music-btn" id="btnMusic" title="Putar atau Jeda Musik">
+            <span id="musicIcon">▶</span>
+            <span id="musicLabel">Play Music</span>
+        </button>
+    </nav>
+
+    <script>
+        /* =====================================================================
+           KONFIGURASI MASTER TEMPLATE (EDIT BAGIAN INI UNTUK SETIAP PESANAN)
+           ===================================================================== */
+     const CONFIG = {
+            motherName: "Ibu",
+            senderName: "Anakmu",
+            title: "For My Dearest Mother",
+            coverPhoto: "assets/image/cover.jpg",
+
+            // Pesan singkat di dalam amplop (Halaman 2)
+            envelopeShortNote: "Terima kasih sudah selalu memelukku lewat doa-doa yang tidak pernah putus. Selamat Hari Ibu!",
+
+            // Ucapan hangat di halaman jurnal (Halaman 3)
+            customMessage: "Terima kasih sudah menjadi sosok paling sabar, paling kuat, dan paling tulus dalam hidupku. Di setiap langkah yang aku ambil hari ini, selalu ada doa dan pengorbanan Ibu di belakangnya. Maaf jika aku belum selalu bisa membahagiakanmu, tapi ketahuilah bahwa Ibu adalah alasan terbesarku untuk terus berjuang.",
+
+            // Surat panjang personal (Halaman 8)
+            letterContent: "Mungkin aku jarang mengucapkannya secara langsung setiap hari, tapi aku selalu bersyukur terlahir sebagai anakmu.\n\nTerima kasih sudah merawatku sejak kecil, mendengarkan keluh kesahku, dan tetap tersenyum meski lelah.\n\nSehat selalu ya, Bu. Semoga kebahagiaan selalu menyertai setiap hari-harimu.",
+
+            // Pesan penutup (Halaman 9)
+            endingNote: "Tidak ada kata yang cukup untuk membalas semua kasih sayangmu. Selamat Hari Ibu, semoga Ibu selalu sehat dan bahagia.",
+
+            // Lokasi file musik MP3 lokal di assets/music/
+            musicSrc: "assets/music/music.mp3",
+
+            // Daftar foto kenangan di assets/image/ (Bebas tambah atau kurangi)
+            photos: [
+                {
+                    src: "assets/image/photo-1.jpg",
+                    caption: "Senyum terhangat"
+                },
+                {
+                    src: "assets/image/photo-2.jpg",
+                    caption: "Momen kebersamaan kita"
+                },
+                {
+                    src: "assets/image/photo-3.jpg",
+                    caption: "Selalu bersamamu"
+                }
+            ],
+
+            // Kartu 3 hal kecil tentang Ibu (Halaman 5)
+            littleThings: [
+                {
+                    icon: "🍲",
+                    title: "Masakan Ibu",
+                    message: "Masakan buatan Ibu selalu punya rasa rindu yang tidak pernah bisa digantikan oleh restoran mana pun."
+                },
+                {
+                    icon: "🤍",
+                    title: "Perhatian Kecil",
+                    message: "Pertanyaan sederhana seperti 'sudah makan?' atau 'hati-hati di jalan' adalah bentuk cinta paling tulus."
+                },
+                {
+                    icon: "🤲",
+                    title: "Doa Ibu",
+                    message: "Aku percaya setiap jalan yang dimudahkan dalam hidupku adalah buah dari doa Ibu di sepertiga malam."
+                }
+            ],
+
+            // Pilihan bunga interaktif (Halaman 6)
+            flowers: [
+                {
+                    emoji: "🌷",
+                    name: "Tulip Merah Muda",
+                    meaning: "Melambangkan kasih sayang yang lembut, ketulusan, dan rasa terima kasih atas perhatianmu setiap hari."
+                },
+                {
+                    emoji: "🌻",
+                    name: "Bunga Matahari",
+                    meaning: "Seperti matahari, kehadiran Ibu selalu memberi kehangatan dan cahaya di saat hariku terasa mendung."
+                },
+                {
+                    emoji: "🌹",
+                    name: "Mawar Putih",
+                    meaning: "Simbol cinta yang murni, suci, dan abadi dari seorang Ibu kepada anaknya sepanjang masa."
+                }
+            ],
+
+            coupons: [
+                {
+                    title: "1 Hari Bebas Repot",
+                    desc: "Semua urusan rumah hari ini biar aku yang kerjakan. Ibu cukup istirahat dan bersantai."
+                },
+                {
+                    title: "Pelukan Hangat Gratis",
+                    desc: "Dapat ditukarkan kapan saja saat Ibu sedang lelah atau butuh teman bercerita."
+                },
+                {
+                    title: "Waktu Jalan & Jajan",
+                    desc: "Satu sesi jalan-jalan atau makan makanan favorit Ibu bersama-sama."
+                }
+            ]
+        };
+        /* =====================================================================
+           LOGIKA APLIKASI SCRAPBOOK (TIDAK PERLU DIUBAH PER PESANAN)
+           ===================================================================== */
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Injeksi Data dari CONFIG ke DOM
+            document.title = `${CONFIG.title} — ${CONFIG.motherName}`;
+            document.getElementById("coverTitle").textContent = CONFIG.title;
+            document.getElementById("coverMotherName").textContent = CONFIG.motherName;
+            document.getElementById("coverPhoto").src = CONFIG.coverPhoto;
+            document.getElementById("envelopeMessage").textContent = CONFIG.envelopeShortNote;
+            document.getElementById("customMessageDisplay").textContent = CONFIG.customMessage;
+            document.getElementById("fullLetterBody").textContent = CONFIG.letterContent;
+            document.getElementById("letterSenderName").textContent = CONFIG.senderName;
+            document.getElementById("endingMessage").textContent = CONFIG.endingNote;
+
+            document.querySelectorAll(".dyn-mother-name").forEach(el => el.textContent = CONFIG.motherName);
+            document.querySelectorAll(".dyn-sender-name").forEach(el => el.textContent = CONFIG.senderName);
+
+            // Fallback gambar jika file lokal belum dimasukkan saat preview
+            document.querySelectorAll("img").forEach(img => {
+                img.onerror = function() {
+                    this.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+                        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+                            <rect fill="#f3ead8" width="400" height="400"/>
+                            <text fill="#6e6359" font-family="sans-serif" font-size="18" x="50%" y="50%" text-anchor="middle" dy=".3em">Foto (${this.alt})</text>
+                        </svg>`
+                    );
+                };
+            });
+
+            // 2. Render Dekorasi Bintang Latar Belakang
+            const bgStars = document.getElementById("bgStars");
+            const starCoords = [
+                { top: "8%", left: "22%" }, { top: "14%", left: "78%" }, { top: "24%", left: "88%" },
+                { top: "32%", left: "18%" }, { top: "48%", left: "92%" }, { top: "65%", left: "15%" },
+                { top: "74%", left: "84%" }, { top: "82%", left: "25%" }, { top: "18%", left: "52%" },
+                { top: "86%", left: "72%" }, { top: "42%", left: "12%" }, { top: "10%", left: "40%" }
+            ];
+            starCoords.forEach((pos, idx) => {
+                const star = document.createElement("span");
+                star.className = "star-deco";
+                star.textContent = idx % 2 === 0 ? "★" : "✦";
+                star.style.top = pos.top;
+                star.style.left = pos.left;
+                star.style.animationDelay = `${idx * 0.35}s`;
+                bgStars.appendChild(star);
+            });
+
+            // 3. Render Galeri Polaroid (Halaman 4) & Lightbox
+            const polaroidGrid = document.getElementById("polaroidGrid");
+            const lightboxModal = document.getElementById("lightboxModal");
+            const lightboxImg = document.getElementById("lightboxImg");
+            const lightboxCaption = document.getElementById("lightboxCaption");
+
+            CONFIG.photos.forEach((photo) => {
+                const card = document.createElement("div");
+                card.className = "polaroid-item";
+                card.innerHTML = `
+                    <img src="${photo.src}" alt="${photo.caption}" loading="lazy">
+                    <div class="polaroid-caption">${photo.caption}</div>
+                `;
+                card.querySelector("img").onerror = function() {
+                    this.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+                        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+                            <rect fill="#e8f1f8" width="300" height="300"/>
+                            <text fill="#2c3e50" font-family="sans-serif" font-size="16" x="50%" y="50%" text-anchor="middle" dy=".3em">${photo.src}</text>
+                        </svg>`
+                    );
+                };
+                card.addEventListener("click", () => {
+                    lightboxImg.src = card.querySelector("img").src;
+                    lightboxCaption.textContent = photo.caption;
+                    lightboxModal.classList.add("active");
+                });
+                polaroidGrid.appendChild(card);
+            });
+
+            document.getElementById("lightboxClose").addEventListener("click", () => {
+                lightboxModal.classList.remove("active");
+            });
+            lightboxModal.addEventListener("click", (e) => {
+                if (e.target === lightboxModal) lightboxModal.classList.remove("active");
+            });
+
+            // 4. Interaksi Amplop (Halaman 2)
+            const envelopeStage = document.getElementById("envelopeStage");
+            const envelopeHint = document.getElementById("envelopeHint");
+            envelopeStage.addEventListener("click", () => {
+                const isOpen = envelopeStage.classList.toggle("open");
+                envelopeHint.textContent = isOpen 
+                    ? "💌 Ketuk lagi untuk menutup amplop" 
+                    : "✨ Sentuh segel hati pada amplop ✨";
+            });
+
+            // 5. Render Kartu Flip (Halaman 5)
+            const flipGrid = document.getElementById("flipGrid");
+            CONFIG.littleThings.forEach((item) => {
+                const card = document.createElement("div");
+                card.className = "flip-card";
+                card.innerHTML = `
+                    <div class="flip-card-inner">
+                        <div class="flip-front">
+                            <div class="icon-big">${item.icon}</div>
+                            <h3>${item.title}</h3>
+                            <span>(Ketuk untuk baca)</span>
+                        </div>
+                        <div class="flip-back">
+                            <p>${item.message}</p>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener("click", () => card.classList.toggle("flipped"));
+                flipGrid.appendChild(card);
+            });
+
+            // 6. Render Taman Bunga Interaktif (Halaman 6)
+            const flowerGarden = document.getElementById("flowerGarden");
+            const flowerMessageBox = document.getElementById("flowerMessageBox");
+            CONFIG.flowers.forEach((fl) => {
+                const btn = document.createElement("button");
+                btn.className = "flower-btn";
+                btn.innerHTML = `
+                    <span class="flower-emoji">${fl.emoji}</span>
+                    <span class="flower-name">${fl.name}</span>
+                `;
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".flower-btn").forEach(b => b.classList.remove("selected"));
+                    btn.classList.add("selected");
+                    flowerMessageBox.innerHTML = `
+                        <strong style="font-family: var(--font-serif); font-size: 1.2rem; color: var(--accent-pink-dark); margin-bottom: 4px;">
+                            ${fl.emoji} ${fl.name}
+                        </strong>
+                        <p style="font-size: 0.95rem; line-height: 1.5; color: var(--text-main);">
+                            ${fl.meaning}
+                        </p>
+                    `;
+                });
+                flowerGarden.appendChild(btn);
+            });
+
+            // 7. Render Kupon Kasih Sayang (Halaman 7)
+            const couponList = document.getElementById("couponList");
+            CONFIG.coupons.forEach((cp) => {
+                const ticket = document.createElement("div");
+                ticket.className = "coupon-ticket";
+                ticket.innerHTML = `
+                    <div>
+                        <h4>${cp.title}</h4>
+                        <p>${cp.desc}</p>
+                    </div>
+                    <button class="btn-claim">Klaim Kupon</button>
+                `;
+                const btnClaim = ticket.querySelector(".btn-claim");
+                btnClaim.addEventListener("click", () => {
+                    if (!ticket.classList.contains("claimed")) {
+                        ticket.classList.add("claimed");
+                        btnClaim.textContent = "✓ Berhasil Diklaim";
+                    }
+                });
+                couponList.appendChild(ticket);
+            });
+
+            // 8. Sistem Navigasi Halaman & Animasi Page Turning
+            const pages = Array.from(document.querySelectorAll(".page"));
+            const totalPages = pages.length;
+            let currentIndex = 0;
+            let isAnimating = false;
+
+            const btnPrev = document.getElementById("btnPrev");
+            const btnNext = document.getElementById("btnNext");
+            const pageIndicator = document.getElementById("pageIndicator");
+
+            function updateNavUI() {
+                const currentNum = String(currentIndex + 1).padStart(2, "0");
+                const totalNum = String(totalPages).padStart(2, "0");
+                pageIndicator.textContent = `${currentNum}/${totalNum}`;
+                btnPrev.disabled = currentIndex === 0;
+                btnNext.disabled = currentIndex === totalPages - 1;
+            }
+
+            function goToPage(targetIndex) {
+                if (isAnimating || targetIndex === currentIndex || targetIndex < 0 || targetIndex >= totalPages) return;
+                isAnimating = true;
+
+                const direction = targetIndex > currentIndex ? "next" : "prev";
+                const currentPage = pages[currentIndex];
+                const nextPage = pages[targetIndex];
+
+                currentPage.classList.remove("active");
+                currentPage.classList.add(direction === "next" ? "turning-out-next" : "turning-out-prev");
+
+                setTimeout(() => {
+                    currentPage.classList.remove("turning-out-next", "turning-out-prev");
+                    nextPage.classList.add("active");
+                    currentIndex = targetIndex;
+                    updateNavUI();
+                    isAnimating = false;
+                }, 420);
+            }
+
+            btnPrev.addEventListener("click", () => goToPage(currentIndex - 1));
+            btnNext.addEventListener("click", () => goToPage(currentIndex + 1));
+            document.getElementById("btnRestart").addEventListener("click", () => goToPage(0));
+
+            // 9. Kontrol Musik Latar Lokal
+            const bgMusic = document.getElementById("bgMusic");
+            const btnMusic = document.getElementById("btnMusic");
+            const musicIcon = document.getElementById("musicIcon");
+            const musicLabel = document.getElementById("musicLabel");
+            bgMusic.src = CONFIG.musicSrc;
+
+            function toggleMusic(forcePlay = false) {
+                if (forcePlay || bgMusic.paused) {
+                    bgMusic.play().then(() => {
+                        btnMusic.classList.add("playing");
+                        musicIcon.textContent = "⏸";
+                        musicLabel.textContent = "Pause";
+                    }).catch(() => {
+                        // Menunggu interaksi pengguna jika browser memblokir
+                    });
+                } else {
+                    bgMusic.pause();
+                    btnMusic.classList.remove("playing");
+                    musicIcon.textContent = "▶";
+                    musicLabel.textContent = "Play Music";
+                }
+            }
+
+            btnMusic.addEventListener("click", () => toggleMusic(false));
+
+            // Tombol "Open My Scrapbook" otomatis memulai musik & membuka halaman 2
+            document.getElementById("btnOpenScrapbook").addEventListener("click", () => {
+                toggleMusic(true);
+                goToPage(1);
+            });
+
+            // Dukungan navigasi keyboard (Panah Kiri/Kanan)
+            document.addEventListener("keydown", (e) => {
+                if (lightboxModal.classList.contains("active")) {
+                    if (e.key === "Escape") lightboxModal.classList.remove("active");
+                    return;
+                }
+                if (e.key === "ArrowRight") goToPage(currentIndex + 1);
+                if (e.key === "ArrowLeft") goToPage(currentIndex - 1);
+            });
+
+            updateNavUI();
+        });
+    </script>
+</body>
+</html>
